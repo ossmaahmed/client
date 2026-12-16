@@ -1,70 +1,164 @@
-# Getting Started with Create React App
+<div align="center">
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+<img src="public/assets/logo.png" alt="Tawari logo" width="150" />
 
-## Available Scripts
+# طوارئ · Operations Dashboard
 
-In the project directory, you can run:
+**The dispatcher's screen: every incoming emergency, with its location and media, on one board.**
 
-### `npm start`
+![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black)
+![Material UI](https://img.shields.io/badge/Material%20UI-5.15-007FFF?logo=mui&logoColor=white)
+![API](https://img.shields.io/badge/API-Node.js%20%2B%20MongoDB-339933?logo=node.js&logoColor=white)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+</div>
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+This is the web client of Tawari (طوارئ), the emergency reporting system built as a graduation project. Citizens send reports from the [Flutter app](https://github.com/ossmaahmed/tawari); dispatchers watch them arrive here and close them once help is on the way. The API behind both is [tawariServices](https://github.com/ossmaahmed/tawariServices).
 
-### `npm test`
+## What a dispatcher does here
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Signs in with the phone number and password of an account whose role is `admin` or `manager`. Ordinary citizens cannot open the dashboard.
+- Watches the board of open emergencies. It refreshes itself every 60 seconds, so a new report shows up without a reload.
+- Reads each report: type (fire, ambulance, help), reporter name, contact phone, and coordinates.
+- Opens the reporter's position in Google Maps with one click.
+- Opens the attached photo, video or voice note in a preview overlay.
+- Marks a report resolved, or puts it back to unresolved if it was closed by mistake.
+- Reads the counters at the top of the board: registered users, total emergencies, resolved emergencies.
+- Switches to the users list to see everyone who has an account, with name, location and national ID.
 
-### `npm run build`
+## Stack
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Layer | Choice | Version |
+| --- | --- | --- |
+| UI library | React | 18.3.1 |
+| Toolchain | Create React App (`react-scripts`) | 5.0.1 |
+| Components and icons | Material UI, `@mui/icons-material` | 5.15.20 |
+| Routing | `react-router-dom` | 6.23.1 |
+| HTTP | `axios` | 1.7.2 |
+| Notifications | `react-toastify` | 10.0.5 |
+| State | React Context with `useReducer` | built in |
+| Styling | MUI theming plus plain CSS per component | |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Repository layout
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```
+public/
+├── index.html
+├── style.css
+└── assets/               logo and fallback avatar
+src/
+├── index.js              providers, router and route table
+├── App.js                auth gate, redirects
+├── apiCalls.js           every call to the API, and the base URL
+├── context/
+│   ├── Auth/             login state, token, current user
+│   └── Board Data/       board rows and the summary counters
+├── pages/
+│   ├── login/            phone and password form
+│   ├── dashboard/        sidebar, top bar, feed
+│   └── loading/          spinner while the session is restored
+└── components/
+    ├── sidebar/          dashboard and users navigation, logout
+    ├── topbar/
+    ├── feed/             polls the API every 60 seconds
+    ├── infoBox/          one summary counter
+    ├── board/            table for emergencies or for users
+    ├── emergency/        one emergency row
+    └── media/            image, video and audio preview overlay
+```
 
-### `npm run eject`
+## Routes
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+| Path | Screen | Access |
+| --- | --- | --- |
+| `/login` | Sign in | Public |
+| `/` | Emergency board with counters | Signed in, role `admin` or `manager` |
+| `/users` | Registered users | Signed in, role `admin` or `manager` |
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+A token is kept in `localStorage`, so a refresh keeps the session. Opening `/` without a token sends you back to `/login`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Requirements
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- Node.js 18 or newer and npm
+- A running instance of [tawariServices](https://github.com/ossmaahmed/tawariServices), with a MongoDB database
+- An account with the role `admin` or `manager` in that database
 
-## Learn More
+## Getting started
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+1. Clone the repository:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+   ```bash
+   git clone https://github.com/ossmaahmed/client.git
+   cd client
+   ```
 
-### Code Splitting
+2. Install the dependencies:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+   ```bash
+   npm install
+   ```
 
-### Analyzing the Bundle Size
+3. Point the dashboard at your API. Open `src/apiCalls.js` and set the base URL:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+   ```js
+   export const BASE_URL = "http://localhost:3500";
+   ```
 
-### Making a Progressive Web App
+   The API allows CORS from `http://localhost:3000` and `http://127.0.0.1:3000` by default, which is where this app runs.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+4. Start it:
 
-### Advanced Configuration
+   ```bash
+   npm start
+   ```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+   The app opens on [http://localhost:3000](http://localhost:3000).
 
-### Deployment
+5. Build for production when needed:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+   ```bash
+   npm run build
+   ```
 
-### `npm run build` fails to minify
+## Making an admin account
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Signing up creates a `user`. To open the dashboard, promote that account in MongoDB:
+
+```js
+db.users.updateOne({ phone: "01xxxxxxxxx" }, { $set: { role: "admin" } })
+```
+
+The role values the API accepts are `user`, `manager` and `admin`.
+
+## API endpoints used
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Sign in and receive a JWT |
+| `GET` | `/user` | Current account, used to check the role |
+| `GET` | `/emergency` | All emergency reports |
+| `PATCH` | `/emergency/:id` | Toggle resolved / unresolved |
+| `GET` | `/emergency/info` | Counters: users, total, resolved |
+| `GET` | `/user/all` | All registered users |
+
+Every call except login sends `Authorization: Bearer <token>`.
+
+## Notes
+
+- The board polls once a minute rather than holding a socket open. That is enough for a small desk and keeps the client simple.
+- This project uses the default Create React App test setup; there is no component test suite yet.
+- Media files are served by the API, so the dashboard needs the API's `BASE_URL` reachable from the browser, not only from the phone.
+
+## Roadmap
+
+- Live updates over WebSocket instead of a one-minute poll
+- Filters and search on the board: by type, by status, by date
+- A map view of open reports
+- Assign a report to a named dispatcher
+
+## Author
+
+**Osama Ahmed** ([@ossmaahmed](https://github.com/ossmaahmed))
+
+## License
+
+Academic project. The source is published for reference; contact the author before reuse.
